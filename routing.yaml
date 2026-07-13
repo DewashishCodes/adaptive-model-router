@@ -11,6 +11,10 @@ tiers:
     model: claude-sonnet-5
   top:
     model: claude-opus-4-8
+    # Reserved for Phase 2 (the "effort tier" half of the PRD). NOT applied yet: injecting
+    # `thinking` into a request that didn't ask for it can 400 upstream on max_tokens and
+    # temperature constraints, and a cost optimization must never break a live session.
+    # Phase 1 rewrites the `model` field and nothing else.
     thinking_budget: 8000
 
 # Which tier each classification bucket maps to.
