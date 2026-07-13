@@ -1,0 +1,32 @@
+# Routing table. Config, not code — retuning routing must never require a code change.
+
+# Cheapest first. The policy uses this ordering to compare tiers, and to enforce the
+# rule that the client's requested model is a CEILING: we may route down, never up.
+order: [cheap, mid, top]
+
+tiers:
+  cheap:
+    model: claude-haiku-4-5-20251001
+  mid:
+    model: claude-sonnet-5
+  top:
+    model: claude-opus-4-8
+    thinking_budget: 8000
+
+# Which tier each classification bucket maps to.
+buckets:
+  trivial: cheap    # tool-result-only turns, bare confirmations — most of a real session
+  simple: cheap
+  moderate: mid
+  complex: top
+
+# Below this confidence, the policy escalates one tier. Uncertainty is always resolved
+# toward quality, never toward savings (PRD §9, trust risk).
+low_confidence_threshold: 0.5
+
+# Avoid tier-flipping mid-task: once a conversation escalates, it stays escalated for a
+# while. Answers the PRD §11 open question — turn this off to A/B it against the log.
+hysteresis:
+  enabled: true
+  sticky_turns: 6
+  ttl_seconds: 1800
