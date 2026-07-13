@@ -137,10 +137,15 @@ def classify(body: dict[str, Any]) -> Classification:
         return Classification(Bucket.TRIVIAL, 0.9, signals)
 
     if hits:
-        # Escalator words plus a substantial prompt is the clearest "hard task" shape.
+        # Several hard-topic words co-occurring is a strong signal on its own — "why does
+        # the worker deadlock" is a hard question at any length. One word could be an
+        # offhand mention; two rarely are.
+        if len(hits) >= 2:
+            return Classification(Bucket.COMPLEX, 0.8, signals)
+        # A single escalator plus a substantial prompt is the clearest "hard task" shape.
         if len(text) >= _SHORT_CHARS or is_first_turn:
             return Classification(Bucket.COMPLEX, 0.85, signals)
-        # Escalator words in a terse turn — could be "debug this" (hard) or an offhand
+        # A single escalator in a terse turn — could be "debug this" (hard) or an offhand
         # mention. Genuinely ambiguous, so say so and let the policy escalate.
         return Classification(Bucket.MODERATE, 0.45, signals)
 
